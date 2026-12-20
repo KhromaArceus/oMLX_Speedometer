@@ -1,0 +1,28 @@
+# Secrets (NEVER commit real credentials)
+config/credentials*.json
+!config/credentials.example.json
+
+# ESP-IDF build artifacts
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+
+# Binary & generated images
+*.bin
+*.elf
+*.map
+*.img
+
+# Logs
+*.log
+
+# macOS & editor noise
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.fleet/
+.venv/

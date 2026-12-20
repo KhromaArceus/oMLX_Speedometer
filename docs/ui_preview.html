@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>oMLX Speedometer — UI Preview</title>
+  <!-- Standalone build: no external CSS/JS dependencies. Theme vars + utility classes
+       below replace the original Tailwind-CDN shell so the file works offline from file:// -->
+  <style>
+    :root {
+      --foreground: #e6edf3;
+      --muted-foreground: #8b949e;
+      --background: #0d1117;
+      --card: #161b22;
+      --card-border: #30363d;
+      --primary: #00e5f0;
+      --primary-foreground: #062a2e;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
+
+    /* layout */
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .block { display: block; }
+    .relative { position: relative; }
+    .overflow-hidden { overflow: hidden; }
+    .gap-5 { gap: 1.25rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-1 { gap: 0.25rem; }
+    .w-full { width: 100%; }
+    .w-14 { width: 3.5rem; }
+    .min-w-\[230px\] { min-width: 230px; }
+
+    /* spacing */
+    .p-0 { padding: 0; }
+    .m-0 { margin: 0; }
+    .p-2\.5 { padding: 0.625rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+
+    /* typography */
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .font-semibold { font-weight: 600; }
+    .font-medium { font-weight: 500; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .leading-snug { line-height: 1.375; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+
+    /* colors (theme vars resolve standalone) */
+    .bg-transparent { background-color: transparent; }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+
+    /* borders & rounding (widths first, colors after so they win) */
+    .border { border-width: 1px; border-style: solid; }
+    .border-l { border-left-width: 1px; border-style: solid; }
+    .border-b { border-bottom-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-style: solid; }
+    .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* effects */
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); }
+    .transition { transition: color .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .cursor-pointer { cursor: pointer; }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; }
+    }
+  </style>
+</head>
+<body class="text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-2 flex flex-col sm:flex-row items-center gap-5">
+    <!-- Simulated 2.1" Full-Circle LilyGo T-RGB Display (480x480 logical coords -> 360px preview) -->
+    <div class="shrink-0 flex flex-col items-center gap-1.5">
+      <div class="relative rounded-full p-2.5 shadow-xl" style="background: linear-gradient(145deg, #272b34 0%, #0d1016 55%, #1c2028 100%); box-shadow: 0 12px 30px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.12);">
+        <canvas id="screen" width="360" height="360" class="block rounded-full cursor-pointer" style="width:360px;height:360px;" title="Click to slide between Speedometer and Details"></canvas>
+      </div>
+      <span class="text-xs text-[var(--muted-foreground)]">Click dial to switch Speedometer ↔ Details · 1:1 480×480 layout</span>
+    </div>
+
+    <!-- Interactive Controls -->
+    <div class="flex-1 w-full min-w-[230px] space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
+        <span class="font-semibold text-sm text-[var(--foreground)]">Animation Preview</span>
+        <span id="fpsBadge" class="font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">60 fps · LVGL</span>
+      </div>
+
+      <!-- State Buttons -->
+      <div class="space-y-1.5">
+        <div class="text-[var(--muted-foreground)] font-medium">Inference State</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-mode="idle" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] text-left font-medium transition">Idle · Avg</button>
+          <button data-mode="prefill" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] text-left font-medium transition">Prefill · 1.9k t/s</button>
+          <button data-mode="gen_slow" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] text-left font-medium transition">Gen Slow · 18 t/s</button>
+          <button data-mode="gen_mid" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] text-left font-medium transition">Gen Mid · 74 t/s</button>
+          <button data-mode="gen_fast" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] text-left font-medium transition">Gen Fast · 260 t/s</button>
+          <button data-mode="reconnect" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] text-left font-medium transition">Reconnect / Warn</button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap gap-1.5 pt-1">
+        <button id="btnAuto" class="px-3 py-1.5 rounded font-semibold transition border border-[var(--card-border)]">▶ Auto Cycle</button>
+        <button id="btnPage" class="px-3 py-1.5 rounded font-medium transition border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)]">⇄ Slide Details</button>
+      </div>
+
+      <!-- Scale & Transition Toggles -->
+      <div class="pt-2 border-t border-[var(--card-border)] space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[var(--muted-foreground)]">Scale Mode</span>
+          <div class="inline-flex rounded border border-[var(--card-border)] overflow-hidden">
+            <button data-scale="ookla" class="scale-btn px-2.5 py-1 font-medium transition">Ookla</button>
+            <button data-scale="linear_auto" class="scale-btn px-2.5 py-1 font-medium transition border-l border-[var(--card-border)]">Auto-Linear</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[var(--muted-foreground)]">Transition</span>
+          <div class="inline-flex rounded border border-[var(--card-border)] overflow-hidden">
+            <button data-trans="slide" class="trans-btn px-2.5 py-1 font-medium transition">Slide</button>
+            <button data-trans="fade" class="trans-btn px-2.5 py-1 font-medium transition border-l border-[var(--card-border)]">Fade</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="speedSlider" class="text-[var(--muted-foreground)] shrink-0">Manual Speed</label>
+          <input id="speedSlider" type="range" min="0" max="300" step="1" value="74" class="w-full accent-[var(--primary)]" />
+          <span id="sliderVal" class="font-mono tabular-nums w-14 text-right text-[var(--foreground)]">74 t/s</span>
+        </div>
+      </div>
+
+      <div id="stateNote" class="text-[var(--muted-foreground)] leading-snug">
+        Wider R=200 arc, split connectivity pill + model name, and outer pointer needle keep the center readout unobstructed.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('screen');
+    const ctx = canvas.getContext('2d');
+
+    // Author directly in real hardware 480x480 logical pixels
+    const HW = 480;
+    const CX = HW / 2;
+    const CY = HW / 2;
+    const CSS_SIZE = 360;
+    const SCALE = CSS_SIZE / HW;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = CSS_SIZE * dpr;
+    canvas.height = CSS_SIZE * dpr;
+    ctx.scale(dpr * SCALE, dpr * SCALE);
+
+    // 236-degree sweeping horseshoe (open 124 deg bottom mouth for clean footer breathing room)
+    const START_DEG = 152;
+    const SWEEP_DEG = 236;
+    const ARC_CY = 236;
+    const ARC_R = 200;
+    const ARC_W = 14;
+    const degToRad = d => (d * Math.PI) / 180;
+
+    // Scales
+    const OOKLA_DECODE = [0, 10, 25, 50, 100, 150, 200, 300];
+    const OOKLA_PREFILL = [0, 250, 500, 1000, 1500, 2000, 3000];
+    const AUTO_DECODE_TIERS = [
+      [0, 10, 20, 30, 40, 50, 60],
+      [0, 20, 40, 60, 80, 100, 120],
+      [0, 40, 80, 120, 160, 200],
+      [0, 60, 120, 180, 240, 300, 360],
+    ];
+    const AUTO_PREFILL_TIERS = [
+      [0, 200, 400, 600, 800, 1000],
+      [0, 400, 800, 1200, 1600, 2000],
+      [0, 700, 1400, 2100, 2800, 3500],
+    ];
+
+    function fmtTick(v) {
+      if (v >= 1000) return (v % 1000 === 0 ? v / 1000 : (v / 1000).toFixed(1)) + 'k';
+      return String(v);
+    }
+
+    function valueToFrac(val, ticks) {
+      if (val <= ticks[0]) return 0;
+      const last = ticks.length - 1;
+      if (val >= ticks[last]) return 1;
+      for (let i = 0; i < last; i++) {
+        const a = ticks[i], b = ticks[i + 1];
+        if (val >= a && val <= b) return (i + (val - a) / (b - a)) / last;
+      }
+      return 0;
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    function lerpColor(c1, c2, t) {
+      return [
+        Math.round(lerp(c1[0], c2[0], t)),
+        Math.round(lerp(c1[1], c2[1], t)),
+        Math.round(lerp(c1[2], c2[2], t)),
+      ];
+    }
+    const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+    const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+    const PALETTES = {
+      idle:      { a: [110, 178, 195], b: [145, 202, 214], glow: [88, 165, 185],  badge: 'IDLE · SESSION',  pillAlpha: 0.14, segmented: 1 },
+      gen:       { a: [0, 210, 255],   b: [0, 245, 212],   glow: [0, 224, 238],   badge: '● GENERATING',    pillAlpha: 0.18, segmented: 0 },
+      prefill:   { a: [124, 58, 237],  b: [255, 46, 147],  glow: [236, 72, 153],  badge: '● PREFILLING',    pillAlpha: 0.22, segmented: 0 },
+      reconnect: { a: [245, 158, 11],  b: [251, 191, 36],  glow: [245, 158, 11],  badge: '◌ RECONNECTING',  pillAlpha: 0.18, segmented: 1 },
+    };
+
+    const state = {
+      mode: 'gen_mid',
+      scaleMode: 'ookla',
+      transMode: 'slide',
+      pageTarget: 0,
+      pageAnim: 0,
+      autoCycle: false,
+      autoIdx: 0,
+      autoTimer: 0,
+      pollTimer: 0,
+      manualOverride: false,
+      targetVal: 74.2,
+      displayVal: 74.2,
+      displayVel: 0,
+      targetFrac: 0.5,
+      displayFrac: 0.5,
+      fracVel: 0,
+      peakVal: 89.1,
+      avgSession: 58.4,
+      avgAllTime: 54.1,
+      reqCount: 142,
+      prefillProg: 0.42,
+      prefillTotal: 18800,
+      cachePct: 94,
+      queueLen: 0,
+      colA: [...PALETTES.gen.a],
+      colB: [...PALETTES.gen.b],
+      colGlow: [...PALETTES.gen.glow],
+      segBlend: 0,
+      peakFlash: 0,
+      lastTime: performance.now(),
+      fpsAccum: 0,
+      fpsFrames: 0,
+      peakJitterBase: 74.2,
+    };
+
+    function getBasePalette(mode) {
+      if (mode === 'idle') return PALETTES.idle;
+      if (mode === 'prefill') return PALETTES.prefill;
+      if (mode === 'reconnect') return PALETTES.reconnect;
+      return PALETTES.gen;
+    }
+
+    function activeTicks() {
+      if (state.mode === 'prefill') {
+        if (state.scaleMode === 'ookla') return OOKLA_PREFILL;
+        const v = state.targetVal;
+        return AUTO_PREFILL_TIERS[v <= 950 ? 0 : v <= 1900 ? 1 : 2];
+      }
+      if (state.scaleMode === 'ookla') return OOKLA_DECODE;
+      const v = state.targetVal;
+      return AUTO_DECODE_TIERS[v <= 56 ? 0 : v <= 114 ? 1 : v <= 190 ? 2 : 3];
+    }
+
+    const MODE_PRESETS = {
+      idle:      { val: 58.4,  note: 'Idle fallback: calm segmented arc shows session average (58.4) + latched PK tick.' },
+      prefill:   { val: 1920,  note: 'Prefill phase: violet→magenta morph on 0–3k scale with clean ETA bar below badge.' },
+      gen_slow:  { val: 18.2,  note: '18.2 t/s: Ookla piecewise scale gives slow large models clear visual swing.' },
+      gen_mid:   { val: 74.2,  note: 'Wider R=200 arc, split connectivity pill + model name, and outer pointer needle keep the center readout unobstructed.' },
+      gen_fast:  { val: 262.0, note: '262 t/s burst: cyan→aqua arc surges near top end; PK marker latches & glows briefly.' },
+      reconnect: { val: 0,     note: 'Offline / sleeping server: amber warning pulse while Tailscale or oMLX reconnects.' },
+    };
+
+    const AUTO_SEQ = [
+      { mode: 'idle', dur: 2.2 },
+      { mode: 'prefill', dur: 3.0 },
+      { mode: 'gen_mid', dur: 2.8 },
+      { mode: 'gen_fast', dur: 2.4 },
+      { mode: 'gen_slow', dur: 2.4 },
+      { mode: 'idle', dur: 2.2 },
+    ];
+
+    const speedSlider = document.getElementById('speedSlider');
+    const sliderVal = document.getElementById('sliderVal');
+
+    function setMode(mode, fromAuto = false) {
+      if (!fromAuto) state.autoCycle = false;
+      state.mode = mode;
+      state.manualOverride = false;
+      const preset = MODE_PRESETS[mode];
+      state.peakJitterBase = preset.val;
+      state.targetVal = preset.val;
+      if (mode === 'prefill') {
+        state.prefillProg = 0.08;
+        state.cachePct = 88;
+        state.queueLen = 1;
+        speedSlider.max = 3000;
+        speedSlider.value = Math.round(preset.val);
+        sliderVal.textContent = Math.round(preset.val) + ' t/s';
+      } else {
+        state.queueLen = 0;
+        state.cachePct = 94;
+        speedSlider.max = 300;
+        speedSlider.value = Math.round(preset.val);
+        sliderVal.textContent = Math.round(preset.val) + ' t/s';
+      }
+      document.getElementById('stateNote').textContent = preset.note;
+      syncButtons();
+    }
+
+    function togglePage() {
+      state.pageTarget = state.pageTarget === 0 ? 1 : 0;
+      syncButtons();
+    }
+
+    function syncButtons() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode && !state.autoCycle;
+        btn.className = 'mode-btn px-2.5 py-1.5 rounded border text-left font-medium transition ' +
+          (active
+            ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90');
+      });
+      document.querySelectorAll('.scale-btn').forEach(btn => {
+        const active = btn.dataset.scale === state.scaleMode;
+        btn.className = 'scale-btn px-2.5 py-1 font-medium transition ' +
+          (btn.dataset.scale === 'linear_auto' ? 'border-l border-[var(--card-border)] ' : '') +
+          (active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'bg-[var(--card)] text-[var(--muted-foreground)]');
+      });
+      document.querySelectorAll('.trans-btn').forEach(btn => {
+        const active = btn.dataset.trans === state.transMode;
+        btn.className = 'trans-btn px-2.5 py-1 font-medium transition ' +
+          (btn.dataset.trans === 'fade' ? 'border-l border-[var(--card-border)] ' : '') +
+          (active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'bg-[var(--card)] text-[var(--muted-foreground)]');
+      });
+      const autoBtn = document.getElementById('btnAuto');
+      autoBtn.textContent = state.autoCycle ? '❚❚ Stop Cycle' : '▶ Auto Cycle';
+      autoBtn.className = 'px-3 py-1.5 rounded font-semibold transition border ' +
+        (state.autoCycle
+          ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)]');
+      document.getElementById('btnPage').textContent = state.pageTarget === 0 ? '⇄ Slide Details' : '⇄ Slide Gauge';
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => { state.scaleMode = b.dataset.scale; syncButtons(); }));
+    document.querySelectorAll('.trans-btn').forEach(b => b.addEventListener('click', () => { state.transMode = b.dataset.trans; syncButtons(); }));
+    document.getElementById('btnAuto').addEventListener('click', () => {
+      state.autoCycle = !state.autoCycle;
+      if (state.autoCycle) {
+        state.autoIdx = 0;
+        state.autoTimer = 0;
+        state.pageTarget = 0;
+        setMode(AUTO_SEQ[0].mode, true);
+      }
+      syncButtons();
+    });
+    document.getElementById('btnPage').addEventListener('click', togglePage);
+    canvas.addEventListener('click', togglePage);
+    speedSlider.addEventListener('input', () => {
+      state.autoCycle = false;
+      state.manualOverride = true;
+      const v = Number(speedSlider.value);
+      if (state.mode === 'idle' || state.mode === 'reconnect') state.mode = 'gen_mid';
+      state.targetVal = v;
+      state.peakJitterBase = v;
+      sliderVal.textContent = v + ' t/s';
+      syncButtons();
+    });
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCard(x, y, w, h, r) {
+      ctx.fillStyle = '#121a2d';
+      ctx.strokeStyle = '#23304a';
+      ctx.lineWidth = 1.5;
+      roundRect(x, y, w, h, r);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawGaugePage(now, offsetX, alpha) {
+      ctx.save();
+      ctx.translate(offsetX, 0);
+      ctx.globalAlpha = alpha;
+
+      const pal = getBasePalette(state.mode);
+      const ticks = activeTicks();
+
+      // Subtle ambient radial glow centered inside the wide dome
+      const glowGrad = ctx.createRadialGradient(CX, ARC_CY - 12, 24, CX, ARC_CY, 220);
+      glowGrad.addColorStop(0, rgba(state.colGlow, state.mode === 'idle' ? 0.07 : 0.14));
+      glowGrad.addColorStop(1, 'rgba(11,16,32,0)');
+      ctx.fillStyle = glowGrad;
+      ctx.fillRect(0, 0, HW, HW);
+
+      // 1) Outer Sweeping Horseshoe Arc (R=200, thin 14px stroke, generous bezel margin!)
+      const startA = degToRad(START_DEG);
+      const endA = degToRad(START_DEG + SWEEP_DEG);
+      const activeA = degToRad(START_DEG + SWEEP_DEG * clamp(state.displayFrac, 0, 1));
+
+      ctx.strokeStyle = '#1b2438';
+      ctx.lineWidth = ARC_W;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(CX, ARC_CY, ARC_R, startA, endA);
+      ctx.stroke();
+
+      if (state.displayFrac > 0.005) {
+        const arcGrad = ctx.createLinearGradient(CX - ARC_R, ARC_CY + 70, CX + ARC_R, ARC_CY - 140);
+        arcGrad.addColorStop(0, rgb(state.colA));
+        arcGrad.addColorStop(1, rgb(state.colB));
+
+        ctx.save();
+        if (state.segBlend > 0.55) {
+          const segs = 32;
+          const step = SWEEP_DEG / segs;
+          const filledSegs = Math.round(state.displayFrac * segs);
+          ctx.lineWidth = ARC_W - 1;
+          ctx.lineCap = 'butt';
+          for (let i = 0; i < filledSegs; i++) {
+            const sa = degToRad(START_DEG + i * step + 0.5);
+            const ea = degToRad(START_DEG + (i + 1) * step - 1.8);
+            ctx.strokeStyle = arcGrad;
+            ctx.beginPath();
+            ctx.arc(CX, ARC_CY, ARC_R, sa, ea);
+            ctx.stroke();
+          }
+        } else {
+          ctx.shadowColor = rgba(state.colGlow, 0.55);
+          ctx.shadowBlur = 18;
+          ctx.strokeStyle = arcGrad;
+          ctx.lineWidth = ARC_W;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(CX, ARC_CY, ARC_R, startA, activeA);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 2) Ticks & Clean Inner Labels (tightly orbiting arc, leaving 310px clear arena!)
+      const nTicks = ticks.length - 1;
+      for (let i = 0; i <= nTicks; i++) {
+        const f = i / nTicks;
+        const a = degToRad(START_DEG + f * SWEEP_DEG);
+        ctx.strokeStyle = f <= state.displayFrac + 0.01 ? 'rgba(255,255,255,0.62)' : 'rgba(148,163,184,0.32)';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(CX + Math.cos(a) * (ARC_R - 16), ARC_CY + Math.sin(a) * (ARC_R - 16));
+        ctx.lineTo(CX + Math.cos(a) * (ARC_R - 26), ARC_CY + Math.sin(a) * (ARC_R - 26));
+        ctx.stroke();
+
+        if (i < nTicks) {
+          for (let m = 1; m <= 2; m++) {
+            const mf = (i + m / 3) / nTicks;
+            const ma = degToRad(START_DEG + mf * SWEEP_DEG);
+            ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(CX + Math.cos(ma) * (ARC_R - 16), ARC_CY + Math.sin(ma) * (ARC_R - 16));
+            ctx.lineTo(CX + Math.cos(ma) * (ARC_R - 22), ARC_CY + Math.sin(ma) * (ARC_R - 22));
+            ctx.stroke();
+          }
+        }
+
+        const lr = ARC_R - 44; // r = 156 -> clear 312px wide inner dome!
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 15px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmtTick(ticks[i]), CX + Math.cos(a) * lr, ARC_CY + Math.sin(a) * lr);
+      }
+
+      // 3) Peak marker tick (sits neatly on outer rim, zero clutter inside!)
+      if (state.mode !== 'prefill' && state.mode !== 'reconnect') {
+        const pf = valueToFrac(state.peakVal, ticks);
+        const pa = degToRad(START_DEG + pf * SWEEP_DEG);
+        ctx.save();
+        ctx.strokeStyle = state.peakFlash > 0 ? '#ffffff' : '#67e8f9';
+        ctx.lineWidth = state.peakFlash > 0 ? 4.2 : 3.0;
+        if (state.peakFlash > 0) {
+          ctx.shadowColor = '#00f5d4';
+          ctx.shadowBlur = 14 * state.peakFlash;
+        }
+        ctx.beginPath();
+        ctx.moveTo(CX + Math.cos(pa) * (ARC_R - 12), ARC_CY + Math.sin(pa) * (ARC_R - 12));
+        ctx.lineTo(CX + Math.cos(pa) * (ARC_R + 12), ARC_CY + Math.sin(pa) * (ARC_R + 12));
+        ctx.stroke();
+        ctx.fillStyle = state.peakFlash > 0 ? '#ffffff' : '#7dd3fc';
+        ctx.font = '700 11px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('PK', CX + Math.cos(pa) * (ARC_R + 24), ARC_CY + Math.sin(pa) * (ARC_R + 24));
+        ctx.restore();
+      }
+
+      // 4) Sleek Perimeter Pointer Needle (floats ONLY in the outer track band, NEVER crosses digits!)
+      if (state.mode !== 'reconnect') {
+        const na = degToRad(START_DEG + clamp(state.displayFrac, 0, 1) * SWEEP_DEG);
+        const nx = Math.cos(na), ny = Math.sin(na);
+        const px = -ny, py = nx;
+        const tipR = ARC_R + 4;
+        const baseR = ARC_R - 30;
+        const isCalm = state.segBlend > 0.55;
+
+        ctx.save();
+        if (!isCalm) {
+          ctx.shadowColor = rgba(state.colGlow, 0.8);
+          ctx.shadowBlur = 14;
+        }
+        ctx.fillStyle = isCalm ? '#e2e8f0' : '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(CX + nx * tipR, ARC_CY + ny * tipR);
+        ctx.lineTo(CX + nx * baseR + px * (isCalm ? 3.5 : 5.5), ARC_CY + ny * baseR + py * (isCalm ? 3.5 : 5.5));
+        ctx.lineTo(CX + nx * baseR - px * (isCalm ? 3.5 : 5.5), ARC_CY + ny * baseR - py * (isCalm ? 3.5 : 5.5));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 5) Row A: Minimal Connectivity Pill ONLY (y = 128 — compact, airy, lots of room!)
+      const wifiOk = state.mode !== 'reconnect';
+      const connY = 128;
+      const pillW = 86, pillH = 26;
+      ctx.fillStyle = 'rgba(19, 28, 48, 0.85)';
+      ctx.strokeStyle = wifiOk ? 'rgba(148,163,184,0.22)' : 'rgba(245,158,11,0.45)';
+      ctx.lineWidth = 1.2;
+      roundRect(CX - pillW / 2, connY - pillH / 2, pillW, pillH, 13);
+      ctx.fill();
+      ctx.stroke();
+
+      // Wi-Fi icon
+      const wx = CX - 23;
+      ctx.strokeStyle = wifiOk ? '#94a3b8' : '#f59e0b';
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(wx, connY + 5, 3 + i * 4, Math.PI * 1.22, Math.PI * 1.78);
+        ctx.stroke();
+      }
+      ctx.fillStyle = wifiOk ? '#22c55e' : '#f59e0b';
+      ctx.beginPath(); ctx.arc(CX + 2, connY, 3, 0, Math.PI * 2); ctx.fill();
+
+      // TS text
+      ctx.fillStyle = wifiOk ? '#cbd5e1' : '#fbbf24';
+      ctx.font = '700 12px -apple-system, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TS', CX + 11, connY + 0.5);
+
+      // 6) Row B: Model Name on its own spacious line (y = 166 — huge 240px+ chord!)
+      const modelText = state.mode === 'idle'
+        ? 'oMLX · ready'
+        : state.mode === 'reconnect'
+          ? 'Tailscale · retrying'
+          : 'qwen3-coder-30b';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 15.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(modelText, CX, 166);
+
+      // 7) Row C: Hero Speed Readout (y = 228 — completely unobstructed 312px center!)
+      ctx.fillStyle = state.mode === 'reconnect' ? '#fbbf24' : '#f8fafc';
+      const valText = state.mode === 'reconnect'
+        ? '--'
+        : state.mode === 'prefill'
+          ? Math.round(state.displayVal).toLocaleString()
+          : state.displayVal.toFixed(1);
+      ctx.font = state.mode === 'prefill'
+        ? '700 62px -apple-system, BlinkMacSystemFont, sans-serif'
+        : '700 68px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(valText, CX, 228);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 17px -apple-system, sans-serif';
+      ctx.fillText(state.mode === 'idle' ? 'AVG tok/s' : 'tok/s', CX, 272);
+
+      // 8) Row D: Status Pill Badge (y = 308)
+      const badgeText = pal.badge;
+      ctx.font = '700 12.5px -apple-system, sans-serif';
+      const bw = ctx.measureText(badgeText).width + 30;
+      const bh = 26;
+      const pulse = 0.72 + 0.28 * Math.sin(now * 0.006);
+      ctx.fillStyle = rgba(state.colGlow, pal.pillAlpha * (state.mode === 'idle' ? 1 : pulse));
+      ctx.strokeStyle = rgba(state.colGlow, state.mode === 'idle' ? 0.35 : 0.65);
+      ctx.lineWidth = 1.4;
+      roundRect(CX - bw / 2, 308 - bh / 2, bw, bh, 13);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = state.mode === 'idle' ? '#cbd5e1' : rgb(state.colB);
+      ctx.fillText(badgeText, CX, 308.5);
+
+      // 9) Optional Prefill Progress Bar (tucked cleanly between pill and footer!)
+      if (state.mode === 'prefill') {
+        const barW = 168, barH = 6, bx = CX - barW / 2, by = 334;
+        ctx.fillStyle = '#1e293b';
+        roundRect(bx, by, barW, barH, 3);
+        ctx.fill();
+        const pg = ctx.createLinearGradient(bx, by, bx + barW, by);
+        pg.addColorStop(0, '#7c3aed');
+        pg.addColorStop(1, '#ff2e93');
+        ctx.fillStyle = pg;
+        roundRect(bx, by, Math.max(8, barW * state.prefillProg), barH, 3);
+        ctx.fill();
+        const proc = ((state.prefillProg * state.prefillTotal) / 1000).toFixed(1);
+        const tot = (state.prefillTotal / 1000).toFixed(1);
+        const eta = Math.max(0.1, ((1 - state.prefillProg) * state.prefillTotal) / Math.max(100, state.displayVal)).toFixed(1);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12.5px -apple-system, sans-serif';
+        ctx.fillText(`${proc}k / ${tot}k · ETA ${eta}s`, CX, by + 18);
+      }
+
+      // 10) Generous 3-Column Bottom Metrics (y = 398, wide spacing across bottom chord)
+      const footY = 398;
+      const cols = state.mode === 'idle'
+        ? [
+            { k: 'ALL-TIME', v: state.avgAllTime.toFixed(1), c: '#94a3b8' },
+            { k: 'PEAK',     v: state.peakVal.toFixed(1),    c: '#67e8f9' },
+            { k: 'REQ',      v: String(state.reqCount),      c: '#94a3b8' },
+          ]
+        : state.mode === 'prefill'
+        ? [
+            { k: 'AVG DEC',  v: state.avgSession.toFixed(1), c: '#67e8f9' },
+            { k: 'CACHE',    v: state.cachePct + '%',        c: '#94a3b8' },
+            { k: 'QUEUE',    v: String(state.queueLen),      c: '#94a3b8' },
+          ]
+        : [
+            { k: 'AVG',      v: state.avgSession.toFixed(1), c: '#94a3b8' },
+            { k: 'PREFILL',  v: '1.9k',                      c: '#f472b6' },
+            { k: 'CACHE',    v: state.cachePct + '%',        c: '#94a3b8' },
+          ];
+
+      cols.forEach((col, i) => {
+        const cxCol = CX + (i - 1) * 98;
+        ctx.fillStyle = col.c;
+        ctx.font = '600 11.5px -apple-system, sans-serif';
+        ctx.fillText(col.k, cxCol, footY - 12);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '700 20px -apple-system, sans-serif';
+        ctx.fillText(col.v, cxCol, footY + 11);
+        if (i < 2) {
+          ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(cxCol + 49, footY - 16);
+          ctx.lineTo(cxCol + 49, footY + 18);
+          ctx.stroke();
+        }
+      });
+
+      ctx.restore();
+    }
+
+    function drawDetailsPage(offsetX, alpha) {
+      ctx.save();
+      ctx.translate(offsetX, 0);
+      ctx.globalAlpha = alpha;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 15px -apple-system, sans-serif';
+      ctx.fillText('oMLX', CX - 40, 74);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('·  DETAILS', CX + 22, 74);
+
+      // Model & Memory card (well inside safe circle!)
+      drawCard(80, 108, 320, 78, 16);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 18px -apple-system, sans-serif';
+      ctx.fillText('qwen3-coder-30b', 100, 136);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 14.5px -apple-system, sans-serif';
+      ctx.fillText('18.4 / 32 GB', 380, 136);
+
+      ctx.fillStyle = '#1e293b';
+      roundRect(100, 159, 280, 9, 4.5);
+      ctx.fill();
+      const mg = ctx.createLinearGradient(100, 0, 380, 0);
+      mg.addColorStop(0, '#00e5ff');
+      mg.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = mg;
+      roundRect(100, 159, 280 * 0.58, 9, 4.5);
+      ctx.fill();
+
+      // 2x2 grid with comfortable gaps
+      const tiles = [
+        { x: 80,  y: 200, k: 'SESSION TOK', v: '1.24M',  vc: '#f8fafc' },
+        { x: 248, y: 200, k: 'CACHE HIT',   v: '94.2%',  vc: '#22d3ee' },
+        { x: 80,  y: 282, k: 'AVG PREFILL', v: '1,480',  vc: '#f472b6' },
+        { x: 248, y: 282, k: 'UPTIME',      v: '4d 11h', vc: '#f8fafc' },
+      ];
+      tiles.forEach(t => {
+        drawCard(t.x, t.y, 152, 68, 14);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11.5px -apple-system, sans-serif';
+        ctx.fillText(t.k, t.x + 16, t.y + 22);
+        ctx.fillStyle = t.vc;
+        ctx.font = '700 22px -apple-system, sans-serif';
+        ctx.fillText(t.v, t.x + 16, t.y + 47);
+      });
+
+      // Connection pill
+      drawCard(96, 366, 288, 60, 14);
+      const ok = state.mode !== 'reconnect';
+      ctx.fillStyle = ok ? '#22c55e' : '#f59e0b';
+      ctx.beginPath(); ctx.arc(118, 386, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(118, 408, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 14px -apple-system, sans-serif';
+      ctx.fillText('Wi-Fi: HomeNet  -54 dBm', 132, 386.5);
+      ctx.fillText(ok ? 'TS: 100.64.0.12  direct' : 'TS: reconnecting...', 132, 408.5);
+
+      ctx.restore();
+    }
+
+    function step(now) {
+      const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+      state.lastTime = now;
+
+      state.fpsAccum += dt;
+      state.fpsFrames++;
+      if (state.fpsAccum >= 0.5) {
+        const fps = Math.round(state.fpsFrames / state.fpsAccum);
+        document.getElementById('fpsBadge').textContent = `${fps} fps · LVGL`;
+        state.fpsAccum = 0;
+        state.fpsFrames = 0;
+      }
+
+      if (state.autoCycle) {
+        state.autoTimer += dt;
+        if (state.autoTimer >= AUTO_SEQ[state.autoIdx].dur) {
+          state.autoTimer = 0;
+          state.autoIdx = (state.autoIdx + 1) % AUTO_SEQ.length;
+          setMode(AUTO_SEQ[state.autoIdx].mode, true);
+        }
+      }
+
+      state.pollTimer += dt;
+      if (state.pollTimer >= 0.5 && !state.manualOverride) {
+        state.pollTimer = 0;
+        if (state.mode === 'gen_slow' || state.mode === 'gen_mid' || state.mode === 'gen_fast') {
+          const j = state.mode === 'gen_slow' ? 2.5 : state.mode === 'gen_mid' ? 6.5 : 16;
+          state.targetVal = Math.max(4, state.peakJitterBase + (Math.random() - 0.5) * j);
+        } else if (state.mode === 'prefill') {
+          state.targetVal = clamp(state.peakJitterBase + (Math.random() - 0.5) * 280, 500, 3000);
+        }
+      }
+
+      if (state.mode === 'prefill') {
+        state.prefillProg += (state.displayVal * dt) / state.prefillTotal;
+        if (state.prefillProg >= 1) state.prefillProg = 0.08;
+      }
+
+      const ticks = activeTicks();
+      state.targetFrac = valueToFrac(state.targetVal, ticks);
+      const omega = 9.0;
+      const accV = (state.targetVal - state.displayVal) * omega * omega - 2 * omega * state.displayVel;
+      state.displayVel += accV * dt;
+      state.displayVal = Math.max(0, state.displayVal + state.displayVel * dt);
+
+      const accF = (state.targetFrac - state.displayFrac) * omega * omega - 2 * omega * state.fracVel;
+      state.fracVel += accF * dt;
+      state.displayFrac = clamp(state.displayFrac + state.fracVel * dt, 0, 1);
+
+      if (state.mode !== 'prefill' && state.mode !== 'reconnect' && state.displayVal > state.peakVal) {
+        state.peakVal = state.displayVal;
+        state.peakFlash = 1.0;
+      }
+      state.peakFlash = Math.max(0, state.peakFlash - dt * 1.6);
+
+      const pal = getBasePalette(state.mode);
+      const morphRate = 1 - Math.exp(-dt * 6.5);
+      state.colA = lerpColor(state.colA, pal.a, morphRate);
+      state.colB = lerpColor(state.colB, pal.b, morphRate);
+      state.colGlow = lerpColor(state.colGlow, pal.glow, morphRate);
+      state.segBlend = lerp(state.segBlend, pal.segmented, morphRate);
+
+      const pageRate = dt / 0.28;
+      if (state.pageAnim < state.pageTarget) state.pageAnim = Math.min(state.pageTarget, state.pageAnim + pageRate);
+      if (state.pageAnim > state.pageTarget) state.pageAnim = Math.max(state.pageTarget, state.pageAnim - pageRate);
+      const t = easeOutCubic(state.pageAnim);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(CX, CY, HW / 2, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = '#0b1020';
+      ctx.fillRect(0, 0, HW, HW);
+
+      if (state.transMode === 'slide') {
+        if (t < 0.999) drawGaugePage(now, -t * HW, 1);
+        if (t > 0.001) drawDetailsPage((1 - t) * HW, 1);
+      } else {
+        if (t < 0.999) drawGaugePage(now, 0, 1 - t);
+        if (t > 0.001) drawDetailsPage(0, t);
+      }
+
+      const dotY = 446;
+      const dotCol = state.mode === 'prefill' ? '#ec4899' : state.mode === 'reconnect' ? '#f59e0b' : '#22d3ee';
+      ctx.fillStyle = state.pageTarget === 0 ? dotCol : 'rgba(148,163,184,0.32)';
+      ctx.beginPath(); ctx.arc(CX - 9, dotY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = state.pageTarget === 1 ? '#22d3ee' : 'rgba(148,163,184,0.32)';
+      ctx.beginPath(); ctx.arc(CX + 9, dotY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
+      requestAnimationFrame(step);
+    }
+
+    syncButtons();
+    requestAnimationFrame(step);
+  </script>
+</body>
+</html>
